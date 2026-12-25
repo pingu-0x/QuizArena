@@ -1,0 +1,16 @@
+flowchart TD
+    A(["Start: Teacher uploads CSV/JSON file\nPOST /api/v1/quizzes/{id}/questions/import"]) --> B["Verify RBAC (ENSEIGNANT) &\nQuiz Ownership (403 if not owner)"]
+    B --> C{"Check file extension\n(.csv or .json)?"}
+    C -- "No" --> D(["Return 400 Bad Request\nUNSUPPORTED_FILE_TYPE"])
+    C -- "Yes" --> E["Decode UTF-8 safely (errors='replace')\nStrip BOM & Read Header / JSON Root"]
+    E --> F{"More rows to process?"}
+    F -- "Yes" --> G["Read next row / JSON item\nSkip completely blank CSV lines"]
+    G --> H["Trim whitespace on text & choices\nNormalize difficulty (case-insensitive)"]
+    H --> I{"Validate QCM Rules:\n1. Non-empty text\n2. Exactly 4 non-empty unique choices\n3. correct_index int in 0..3\n4. difficulty in FACILE|MOYEN|DIFFICILE\n5. points > 0 (default 2.00)"}
+    I -- "Valid" --> J["Append to accepted_list"]
+    I -- "Invalid" --> K["Append to rejected_rows:\n{ line_number, raw_content, error_reason }"]
+    J --> F
+    K --> F
+    F -- "No" --> L["Bulk INSERT accepted questions\ninto `questions` table (source=CSV/JSON)"]
+    L --> M["Persist audit record in `import_reports`\n(total, accepted, rejected, rejected_details_json)"]
+    M --> N(["Commit transaction & return\n200 OK ImportReportResponse"])

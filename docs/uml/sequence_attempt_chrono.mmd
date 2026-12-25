@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    actor Student as Etudiant (React UI)
+    participant Router as AttemptsRouter (FastAPI)
+    participant Service as AttemptService
+    participant Engine as GradingEngine
+    participant DB as PostgreSQL (Supabase)
+
+    Note over Student,DB: Phase 1 — Start / Resume Attempt (Zero Answer Key Exposure)
+    Student->>Router: POST /api/v1/quizzes/{id}/start (Bearer JWT)
+    Router->>Service: start_attempt(quiz_id, student)
+    Service->>DB: Fetch published Quiz + Questions (selectinload)
+    Service->>DB: Check existing EN_COURS Tentative
+    alt Existing EN_COURS Tentative found
+        DB-->>Service: Return snapshotted Tentative + TentativeQuestions
+    else New Attempt
+        Service->>Engine: draw_stratified_questions(pool, facile, moyen, difficile)
+        Engine-->>Service: Stratified random subset (no replacement)
+        Service->>Engine: compute_deadline(server_now, duration_max, network_margin)
+        Engine-->>Service: deadline_at (UTC)
+        Service->>DB: INSERT Tentative(EN_COURS) + TentativeQuestions snapshot
+    end
+    Service->>Engine: sanitize_question_for_student() [strips correct_index & is_correct]
+    Service-->>Router: StartAttemptResponse (questions WITHOUT answer keys + deadline_at + server_now)
+    Router-->>Student: 201 Created
+
+    Note over Student,DB: Phase 2 — Submit & Server-Side Anti-Cheat Chrono Verification
+    Student->>Router: POST /api/v1/attempts/{id}/submit { answers }
+    Router->>Service: submit_attempt(attempt_id, student, payload)
+    Service->>DB: Fetch Tentative + Quiz + TentativeQuestions (joinedload/selectinload)
+    Service->>Service: Verify student ownership (403) & status == EN_COURS (409 idempotency)
+    Service->>Engine: is_submission_on_time(started_at, server_now, duration_max, margin)
+    alt server_now > started_at + duration_max + network_margin
+        Service->>DB: UPDATE Tentative SET status='REJETEE', rejection_reason='TIME_EXCEEDED', submitted_at=server_now
+        Service-->>Router: Raise ConflictError(409, code='TIME_EXCEEDED')
+        Router-->>Student: 409 Conflict { detail, code: "TIME_EXCEEDED" }
+    else On Time (server_now <= deadline)
+        Service->>Engine: calculate_weighted_score(answer_key, submitted, +2.00, -0.50, 0.00)
+        Engine-->>Service: GradingOutcome (exact Decimal score + per-question results)
+        Service->>DB: UPDATE Tentative(SOUMISE -> CORRIGEE, score, submitted_at) + TentativeQuestions
+        Service->>DB: Query Leaderboard (ORDER BY score DESC, submitted_at ASC)
+        Service-->>Router: AttemptResultResponse (score, breakdown, rank)
+        Router-->>Student: 200 OK
+    end
