@@ -1,0 +1,45 @@
+# Environment files (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+dist/
+.vite/
+*.local
+*.log
+*.tmp
+npm-debug.log*
+frontend_for_teammate.zip
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
