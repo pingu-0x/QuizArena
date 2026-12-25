@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> EN_COURS : POST /quizzes/{id}/start\n[started_at = UTC now,\ndeadline_at = started_at + duration + margin,\nsnapshot tentative_questions]
+
+    EN_COURS --> EN_COURS : POST /quizzes/{id}/start\n[Resume existing attempt\nwithout reshuffling]
+
+    EN_COURS --> REJETEE : POST /attempts/{id}/submit\n[server_now > deadline_at]\nrejection_reason = "TIME_EXCEEDED"\nHTTP 409 Conflict
+
+    EN_COURS --> SOUMISE : POST /attempts/{id}/submit\n[server_now <= deadline_at]\nsubmitted_at = server_now
+
+    SOUMISE --> CORRIGEE : Weighted Grading Engine\n[+2.00 correct / -0.50 wrong / 0.00 blank]\nPersist exact Decimal score\nHTTP 200 OK
+
+    CORRIGEE --> [*] : Final immutable state\n(Re-submit -> HTTP 409 Idempotency)
+    REJETEE --> [*] : Final immutable state\n(Re-submit -> HTTP 409 Idempotency)
