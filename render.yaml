@@ -13,7 +13,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.11
+        value: 3.11.9
       - key: DATABASE_URL
         sync: false # Paste your Supabase PostgreSQL URI (?sslmode=require) in Render Dashboard
       - key: JWT_SECRET
