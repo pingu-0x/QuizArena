@@ -69,5 +69,59 @@ See **[docs/GIT_COLLABORATION_PLAN.md](docs/GIT_COLLABORATION_PLAN.md)** for the
 
 ### 1. Environment Configuration
 Copy `.env.example` to `.env` at the project root and set your secrets (never commit `.env`):
+
 ```bash
 cp .env.example .env
+# Fill in:
+# - DATABASE_URL: your Supabase URI (e.g. postgresql+psycopg2://postgres.<ref>:<pass>@aws-0-<region>[.pooler.supabase.com:5432/postgres?sslmode=require](https://.pooler.supabase.com:5432/postgres?sslmode=require))
+# - JWT_SECRET: a strong random secret (python -c "import secrets; print(secrets.token_urlsafe(48))")
+# - CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (for avatar uploads)
+# - FRONTEND_URL, CORS_ORIGINS (set to your deployed frontend URL in production)
+```
+
+### 2. Backend Setup, Migration & Seed
+
+```bash
+cd backend
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+alembic upgrade head
+python seed.py
+# Recommended (stable local server without reload loops):
+uvicorn app.main:app --port 8000
+```
+
+- **Interactive Swagger API Docs:** http://localhost:8000/docs
+- **Health check:** http://localhost:8000/health
+
+### 3. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- **Frontend UI:** http://localhost:5173
+
+---
+
+## Demo Credentials (Seeded by `backend/seed.py`)
+
+The seed script populates 11 published quizzes (covering all 11 categories), 77 QCM questions across `FACILE` / `MOYEN` / `DIFFICILE`, and realistic completed attempts for leaderboards and student progress charts.
+
+| Role | Email | Password |
+|---|---|---|
+| Enseignant 1 (owns demo quizzes) | `teacher@quizarena.dz` | `Teacher123!` |
+| Enseignant 2 | `teacher2@quizarena.dz` | `Teacher123!` |
+| Etudiant 1 (rich profile & charts) | `student1@quizarena.dz` | `Student123!` |
+| Etudiant 2 | `student2@quizarena.dz` | `Student123!` |
+| Etudiant 3 | `student3@quizarena.dz` | `Student123!` |
+| Etudiant 4 | `student4@quizarena.dz` | `Student123!` |
+| Etudiant 5 | `student5@quizarena.dz` | `Student123!` |
+| Etudiant 6 | `student6@quizarena.dz` | `Student123!` |
