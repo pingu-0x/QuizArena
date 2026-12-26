@@ -1,6 +1,6 @@
 """Authentication and current user profile router."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -43,3 +43,17 @@ def update_me(
     db: Session = Depends(get_db),
 ) -> UserResponse:
     return AuthService(db).update_own_profile(current_user, payload)
+
+
+@router.post("/me/avatar", response_model=UserResponse)
+async def upload_my_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserResponse:
+    raw_bytes = await file.read()
+    return AuthService(db).upload_own_avatar(
+        current_user,
+        content_type=file.content_type,
+        raw_bytes=raw_bytes,
+    )

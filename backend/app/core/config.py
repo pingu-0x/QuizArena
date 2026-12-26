@@ -33,6 +33,19 @@ class Settings(BaseSettings):
     OPEN_TRIVIA_BASE_URL: str = "https://opentdb.com/api.php"
     OPEN_TRIVIA_TIMEOUT_SECONDS: float = 5.0
 
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+
+    @property
+    def cloudinary_configured(self) -> bool:
+        """Return True when all required Cloudinary credentials are set."""
+        return bool(
+            self.CLOUDINARY_CLOUD_NAME.strip()
+            and self.CLOUDINARY_API_KEY.strip()
+            and self.CLOUDINARY_API_SECRET.strip()
+        )
+
     @property
     def normalized_database_url(self) -> str:
         """Normalize Supabase PostgreSQL URI to SQLAlchemy psycopg2 dialect."""

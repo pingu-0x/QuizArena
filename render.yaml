@@ -28,3 +28,9 @@ services:
         sync: false # Paste your deployed Vercel URL
       - key: OPEN_TRIVIA_BASE_URL
         value: https://opentdb.com/api.php
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

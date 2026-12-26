@@ -677,3 +677,88 @@ def test_user_profile_management_both_roles_and_validation(client: TestClient) -
         ).status_code
         == 422
     )
+
+
+def test_avatar_upload_endpoint_validation_and_cloudinary_mock(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify POST /api/v1/auth/me/avatar enforces auth, file validation, and saves secure_url."""
+    unauth = client.post(
+        "/api/v1/auth/me/avatar",
+        files={"file": ("avatar.png", b"\x89PNG\r\n\x1a\n0000", "image/png")},
+    )
+    assert unauth.status_code == 401
+
+    headers, user_id = _register_and_get_headers(
+        client,
+        email="avatar_tester@quizarena.dz",
+        full_name="Avatar Tester",
+        password="Password123!",
+        role="ETUDIANT",
+    )
+
+    bad_type = client.post(
+        "/api/v1/auth/me/avatar",
+        headers=headers,
+        files={"file": ("evil.txt", b"not an image at all", "text/plain")},
+    )
+    assert bad_type.status_code == 400
+    assert bad_type.json()["code"] == "INVALID_IMAGE_TYPE"
+
+    spoofed = client.post(
+        "/api/v1/auth/me/avatar",
+        headers=headers,
+        files={"file": ("fake.png", b"hello world fake png bytes", "image/png")},
+    )
+    assert spoofed.status_code == 400
+    assert spoofed.json()["code"] == "INVALID_IMAGE_TYPE"
+
+    huge_png = b"\x89PNG\r\n\x1a\n" + (b"\x00" * (5 * 1024 * 1024 + 10))
+    too_big = client.post(
+        "/api/v1/auth/me/avatar",
+        headers=headers,
+        files={"file": ("big.png", huge_png, "image/png")},
+    )
+    assert too_big.status_code == 400
+    assert too_big.json()["code"] == "AVATAR_TOO_LARGE"
+
+    monkeypatch.setenv("CLOUDINARY_CLOUD_NAME", "demo-cloud")
+    monkeypatch.setenv("CLOUDINARY_API_KEY", "demo-key")
+    monkeypatch.setenv("CLOUDINARY_API_SECRET", "demo-secret")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    captured: dict[str, object] = {}
+
+    def _mock_upload(file_obj, **kwargs):
+        captured["kwargs"] = kwargs
+        captured["size"] = len(file_obj.read())
+        return {
+            "secure_url": (
+                "https://res.cloudinary.com/demo-cloud/image/upload/v1/"
+                f"quizarena/avatars/user_{user_id}.png"
+            )
+        }
+
+    monkeypatch.setattr("app.services.auth_service.cloudinary.uploader.upload", _mock_upload)
+    valid_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
+    ok_resp = client.post(
+        "/api/v1/auth/me/avatar",
+        headers=headers,
+        files={"file": ("me.png", valid_png, "image/png")},
+    )
+    get_settings.cache_clear()
+
+    assert ok_resp.status_code == 200, ok_resp.text
+    expected_url = (
+        "https://res.cloudinary.com/demo-cloud/image/upload/v1/"
+        f"quizarena/avatars/user_{user_id}.png"
+    )
+    assert ok_resp.json()["avatar_url"] == expected_url
+    assert captured["kwargs"]["folder"] == "quizarena/avatars"
+    assert captured["kwargs"]["resource_type"] == "image"
+
+    me = client.get("/api/v1/auth/me", headers=headers)
+    assert me.status_code == 200
+    assert me.json()["avatar_url"] == expected_url
