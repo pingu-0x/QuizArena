@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Link as LinkIcon, Loader2, Save, User, X } from 'lucide-react';
+import { AlertCircle, Link as LinkIcon, Loader2, RotateCcw, Save, User, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from '../api/auth';
 import { extractErrorMessage } from '../api/client';
@@ -17,6 +17,26 @@ function isValidHttpUrl(value) {
   }
 }
 
+function isDicebearSeedUrl(value) {
+  if (!value || !value.trim()) return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.hostname.toLowerCase() === 'api.dicebear.com' && parsed.searchParams.has('seed');
+  } catch {
+    return false;
+  }
+}
+
+function buildDicebearInitialsUrl(name) {
+  const cleaned = (name || '').trim();
+  if (!cleaned) return '';
+  const params = new URLSearchParams({
+    seed: cleaned,
+    backgroundType: 'gradientLinear',
+  });
+  return `https://api.dicebear.com/7.x/initials/svg?${params.toString()}`;
+}
+
 export function EditProfileModal({ user, onClose, onUpdated = null }) {
   const { t } = useTranslation();
   const setUser = useAuthStore((s) => s.setUser);
@@ -28,6 +48,24 @@ export function EditProfileModal({ user, onClose, onUpdated = null }) {
   const [error, setError] = useState('');
 
   const bioLength = bio.length;
+  const effectiveName = fullName.trim() || user?.full_name || '';
+
+  // Live preview: if avatarUrl is a DiceBear URL, sync its seed live with fullName;
+  // if empty, UserAvatar renders clean initials derived directly from effectiveName.
+  const previewAvatarUrl = isDicebearSeedUrl(avatarUrl)
+    ? buildDicebearInitialsUrl(effectiveName)
+    : avatarUrl.trim();
+
+  const handleFullNameChange = (nextName) => {
+    setFullName(nextName);
+    if (isDicebearSeedUrl(avatarUrl) && nextName.trim()) {
+      setAvatarUrl(buildDicebearInitialsUrl(nextName));
+    }
+  };
+
+  const handleResetToInitials = () => {
+    setAvatarUrl('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,11 +90,16 @@ export function EditProfileModal({ user, onClose, onUpdated = null }) {
 
     setSaving(true);
     try {
-      const updated = await authApi.updateProfile({
-        full_name: trimmedName,
+      const payload = {
         avatar_url: trimmedAvatar,
         bio: bio.trim(),
-      });
+      };
+      // Include full_name if changed (or if avatar is still a DiceBear URL needing seed sync)
+      if (trimmedName !== (user?.full_name || '').trim() || isDicebearSeedUrl(trimmedAvatar)) {
+        payload.full_name = trimmedName;
+      }
+
+      const updated = await authApi.updateProfile(payload);
       setUser(updated);
       toast.success(t('profile.updateSuccess'));
       if (onUpdated) onUpdated(updated);
@@ -102,10 +145,10 @@ export function EditProfileModal({ user, onClose, onUpdated = null }) {
 
           {/* Live Avatar Preview */}
           <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-            <UserAvatar fullName={fullName || user?.full_name} avatarUrl={avatarUrl} size="lg" />
+            <UserAvatar fullName={effectiveName} avatarUrl={previewAvatarUrl} size="lg" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                {fullName.trim() || user?.full_name}
+                {effectiveName}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
               <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1">
@@ -124,15 +167,25 @@ export function EditProfileModal({ user, onClose, onUpdated = null }) {
               minLength={2}
               maxLength={100}
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => handleFullNameChange(e.target.value)}
               className={inputClass}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              {t('profile.avatarUrlLabel')}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {t('profile.avatarUrlLabel')}
+              </label>
+              <button
+                type="button"
+                onClick={handleResetToInitials}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {t('profile.resetAvatar')}
+              </button>
+            </div>
             <div className="relative">
               <LinkIcon className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
               <input

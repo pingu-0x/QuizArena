@@ -552,31 +552,34 @@ def test_user_profile_management_both_roles_and_validation(client: TestClient) -
         role="ETUDIANT",
     )
 
-    # Student updates full_name, avatar_url, and bio
+    # Student updates full_name with a stale DiceBear URL -> seed auto-regenerates to new name
     patch_s = client.patch(
         "/api/v1/auth/me",
         headers=student_headers,
         json={
-            "full_name": "  Yasmine Updated  ",
-            "avatar_url": "https://api.dicebear.com/7.x/initials/svg?seed=Yasmine",
+            "full_name": "  Ghada Gherraz  ",
+            "avatar_url": "https://api.dicebear.com/7.x/initials/svg?seed=Yasmine+Khelifi",
             "bio": "  Master CS student focused on AI.  ",
         },
     )
     assert patch_s.status_code == 200, patch_s.text
     updated_s = patch_s.json()
-    assert updated_s["full_name"] == "Yasmine Updated"
-    assert updated_s["avatar_url"] == "https://api.dicebear.com/7.x/initials/svg?seed=Yasmine"
+    assert updated_s["full_name"] == "Ghada Gherraz"
+    assert updated_s["avatar_url"] == (
+        "https://api.dicebear.com/7.x/initials/svg"
+        "?seed=Ghada+Gherraz&backgroundType=gradientLinear"
+    )
     assert updated_s["bio"] == "Master CS student focused on AI."
     assert updated_s["role"] == "ETUDIANT"
 
     # GET /me reflects persisted updates and includes total_points
     me_s = client.get("/api/v1/auth/me", headers=student_headers)
     assert me_s.status_code == 200
-    assert me_s.json()["full_name"] == "Yasmine Updated"
+    assert me_s.json()["full_name"] == "Ghada Gherraz"
     assert me_s.json()["bio"] == "Master CS student focused on AI."
     assert me_s.json()["total_points"] == "0.00"
 
-    # Teacher updates own profile and then clears avatar_url & bio with empty strings
+    # Teacher sets a custom non-DiceBear URL -> preserved untouched when renaming
     patch_t = client.patch(
         "/api/v1/auth/me",
         headers=teacher_headers,
@@ -588,7 +591,18 @@ def test_user_profile_management_both_roles_and_validation(client: TestClient) -
     )
     assert patch_t.status_code == 200
     assert patch_t.json()["full_name"] == "Prof. Amira Updated"
+    assert patch_t.json()["avatar_url"] == "https://i.pravatar.cc/150?img=5"
 
+    # Renaming teacher with existing custom avatar URL keeps custom URL intact
+    rename_t = client.patch(
+        "/api/v1/auth/me",
+        headers=teacher_headers,
+        json={"full_name": "Prof. Amira Benali"},
+    )
+    assert rename_t.status_code == 200
+    assert rename_t.json()["avatar_url"] == "https://i.pravatar.cc/150?img=5"
+
+    # Clearing avatar_url & bio without changing full_name sets them to None
     clear_t = client.patch(
         "/api/v1/auth/me",
         headers=teacher_headers,
@@ -597,6 +611,18 @@ def test_user_profile_management_both_roles_and_validation(client: TestClient) -
     assert clear_t.status_code == 200
     assert clear_t.json()["avatar_url"] is None
     assert clear_t.json()["bio"] is None
+
+    # Updating full_name when avatar_url is None auto-generates DiceBear URL from new name
+    regen_t = client.patch(
+        "/api/v1/auth/me",
+        headers=teacher_headers,
+        json={"full_name": "Amira Benali"},
+    )
+    assert regen_t.status_code == 200
+    assert regen_t.json()["avatar_url"] == (
+        "https://api.dicebear.com/7.x/initials/svg"
+        "?seed=Amira+Benali&backgroundType=gradientLinear"
+    )
 
     # Invalid avatar URL schemes or malformed URLs -> 422
     assert (

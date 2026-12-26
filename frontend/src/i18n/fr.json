@@ -257,6 +257,7 @@
     "editBtn": "Modifier le profil",
     "editTitle": "Modifier mon profil",
     "avatarUrlLabel": "URL de l'avatar (optionnel)",
+    "resetAvatar": "Reinitialiser aux initiales",
     "avatarUrlHelper": "Lien http:// ou https:// vers une image. Laissez vide pour afficher vos initiales.",
     "avatarPreviewHint": "Apercu en direct (repli automatique sur les initiales si le lien est invalide).",
     "bioLabel": "Biographie (optionnel)",

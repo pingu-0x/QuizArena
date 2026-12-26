@@ -14,6 +14,7 @@ from app.models.question import Question
 from app.models.quiz import Quiz
 from app.models.tentative import Tentative, TentativeQuestion
 from app.models.user import User
+from app.services.auth_service import build_dicebear_initials_url, is_dicebear_seed_url
 
 
 def _get_or_create_user(
@@ -28,9 +29,9 @@ def _get_or_create_user(
 ) -> User:
     existing = db.scalar(select(User).where(User.email == email))
     if existing is not None:
-        # Idempotently backfill profile fields for existing seeded accounts if empty
-        if avatar_url and not existing.avatar_url:
-            existing.avatar_url = avatar_url
+        # Keep DiceBear seed synced with the user's current full_name (never leave stale initials)
+        if not existing.avatar_url or is_dicebear_seed_url(existing.avatar_url):
+            existing.avatar_url = build_dicebear_initials_url(existing.full_name)
         if bio and not existing.bio:
             existing.bio = bio
         db.flush()
@@ -40,7 +41,7 @@ def _get_or_create_user(
         full_name=full_name,
         password_hash=hash_password(password),
         role=role,
-        avatar_url=avatar_url,
+        avatar_url=avatar_url or build_dicebear_initials_url(full_name),
         bio=bio,
     )
     db.add(user)
@@ -855,7 +856,6 @@ def seed_database() -> None:
             full_name="Prof. Amira Benali",
             password="Teacher123!",
             role=UserRole.ENSEIGNANT,
-            avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Amira+Benali&backgroundColor=4f46e5",
             bio=(
                 "Enseignante en Genie Logiciel, Architecture Web et Bases de Donnees. "
                 "Passionnee par l'evaluation interactive et les bonnes pratiques DevOps."
@@ -867,7 +867,6 @@ def seed_database() -> None:
             full_name="Prof. Sofiane Meziane",
             password="Teacher123!",
             role=UserRole.ENSEIGNANT,
-            avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Sofiane+Meziane&backgroundColor=7c3aed",
             bio="Maitre de conferences en Intelligence Artificielle et Cybersecurite.",
         )
 
@@ -878,7 +877,6 @@ def seed_database() -> None:
                 full_name="Yasmine Khelifi",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Yasmine+Khelifi&backgroundColor=059669",
                 bio=(
                     "Etudiante en Master Informatique, passionnee par le Machine Learning "
                     "et FastAPI."
@@ -890,7 +888,6 @@ def seed_database() -> None:
                 full_name="Karim Mansouri",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Karim+Mansouri&backgroundColor=0284c7",
                 bio=(
                     "Etudiant en Ingenierie Logicielle, interesse par React, SQL et "
                     "les systemes distribues."
@@ -902,7 +899,6 @@ def seed_database() -> None:
                 full_name="Lina Haddad",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Lina+Haddad&backgroundColor=d97706",
                 bio="Etudiante en Cybersecurite et Reseaux, fan de CTF et d'architecture reseau.",
             ),
             _get_or_create_user(
@@ -911,7 +907,6 @@ def seed_database() -> None:
                 full_name="Mehdi Boudiaf",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Mehdi+Boudiaf&backgroundColor=e11d48",
                 bio="Etudiant en Mathematiques Appliquees et Science des Donnees.",
             ),
             _get_or_create_user(
@@ -920,7 +915,6 @@ def seed_database() -> None:
                 full_name="Sara Touati",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Sara+Touati&backgroundColor=0d9488",
                 bio="Etudiante en Physique-Chimie et Calcul Scientifique.",
             ),
             _get_or_create_user(
@@ -929,7 +923,6 @@ def seed_database() -> None:
                 full_name="Amine Cherif",
                 password="Student123!",
                 role=UserRole.ETUDIANT,
-                avatar_url="https://api.dicebear.com/7.x/initials/svg?seed=Amine+Cherif&backgroundColor=2563eb",
                 bio="Etudiant en Licence Informatique preparant les examens de fin de semestre.",
             ),
         ]

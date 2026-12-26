@@ -257,6 +257,7 @@
     "editBtn": "Edit Profile",
     "editTitle": "Edit my profile",
     "avatarUrlLabel": "Avatar image URL (optional)",
+    "resetAvatar": "Reset to initials",
     "avatarUrlHelper": "Must be a valid http:// or https:// image URL. Leave empty to display initials.",
     "avatarPreviewHint": "Live preview (automatically falls back to initials if the URL fails to load).",
     "bioLabel": "Bio (optional)",
