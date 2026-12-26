@@ -25,7 +25,7 @@
 
 | Member | Role & Ownership | GitHub |
 |---|---|---|
-| **Member 1 — Ghadah Gherraz** | Backend Architecture, SQLAlchemy Models, Alembic Migrations, Anti-Cheat Grading Engine, Tests & CI | `@pingu-0x` |
+| **Member 1 — Ghada Gherraz** | Backend Architecture, SQLAlchemy Models, Alembic Migrations, Anti-Cheat Grading Engine, Tests & CI | `@pingu-0x` |
 | **Member 2 — Ayaerrahman Djessas** | React 18 / Tailwind Frontend, Teacher & Student Dashboards, Import Report UI, UML Diagrams & Docs | `@aya-dj` |
 
 See **[docs/GIT_COLLABORATION_PLAN.md](docs/GIT_COLLABORATION_PLAN.md)** for the full branching, file-ownership, and Pull Request workflow.
