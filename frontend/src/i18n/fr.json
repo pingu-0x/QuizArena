@@ -324,5 +324,113 @@
     "submittedAt": "Soumis le",
     "emptyTitle": "Aucun resultat classe pour le moment.",
     "emptySubtitle": "Le classement s'affichera des qu'un etudiant aura soumis un quiz a temps."
+  },
+  "landing": {
+    "hero": {
+      "badge": "Plateforme académique QCM • Anti-triche & Classements",
+      "title": "QuizArena",
+      "subtitle": "Plateforme d'évaluation QCM chronométrée avec anti-triche côté serveur",
+      "description": "Créez des évaluations équitables avec tirage aléatoire stratifié, chronomètre vérifié côté serveur, barème pondéré précis, import CSV/JSON tolérant aux erreurs et analytiques en temps réel."
+    },
+    "stats": {
+      "categories": "Matières disponibles",
+      "scoring": "Barème pondéré exact",
+      "languages": "Trilingue & RTL"
+    },
+    "preview": {
+      "header": "Session chronométrée • UTC",
+      "sampleQuizTitle": "Sécurité Réseau & Protocoles Web",
+      "answerLocked": "Corrigé masqué",
+      "stratifiedMix": "Tirage stratifié verrouillé",
+      "check1": "Date limite calculée uniquement côté serveur (+ marge réseau)",
+      "check2": "Aucune clé de réponse exposée avant la soumission finale",
+      "check3": "Score décimal exact (+2,0 / -0,5 / 0) & classement instantané",
+      "serverVerified": "Vérifié par FastAPI"
+    },
+    "features": {
+      "eyebrow": "Fonctionnalités clés",
+      "title": "Tout ce qu'il faut pour des QCM fiables et modernes",
+      "subtitle": "Conçu pour les enseignants exigeants et les étudiants motivés, de la création de la banque jusqu'au classement final.",
+      "items": {
+        "chrono": {
+          "tag": "Anti-triche",
+          "title": "Chrono serveur anti-triche",
+          "desc": "La date limite est calculée et vérifiée exclusivement côté serveur (avec marge réseau). Toute soumission tardive ou dupliquée est rejetée et aucun corrigé n'est exposé avant soumission."
+        },
+        "stratified": {
+          "tag": "Équité",
+          "title": "Tirage aléatoire stratifié",
+          "desc": "Chaque tentative tire un sous-ensemble aléatoire équilibré selon vos quotas FACILE / MOYEN / DIFFICILE, puis verrouille la sélection pour empêcher le re-tirage au rafraîchissement."
+        },
+        "import": {
+          "tag": "Import en masse",
+          "title": "Import CSV / JSON sale avec rapport",
+          "desc": "Nettoyage et validation ligne par ligne des fichiers imparfaits, avec un ImportReport détaillé persistant les lignes acceptées et les motifs de rejet."
+        },
+        "opentdb": {
+          "tag": "API externe",
+          "title": "Intégration Open Trivia DB",
+          "desc": "Enrichissez vos quizzes en un clic depuis OpenTDB avec décodage HTML, mélange des choix, délai de sécurité et gestion gracieuse des pannes."
+        },
+        "leaderboard": {
+          "tag": "Compétition",
+          "title": "Classements en temps réel",
+          "desc": "Consultez le classement global et par quiz, trié par score exact puis temps de soumission, avec médailles et filtres par matière."
+        },
+        "analytics": {
+          "tag": "Recharts",
+          "title": "Profil étudiant & analytiques",
+          "desc": "Suivez l'évolution des scores, les performances par matière, les barres de progression, les badges de réussite et l'historique des tentatives."
+        },
+        "i18n": {
+          "tag": "FR / EN / AR",
+          "title": "Interface multilingue + RTL",
+          "desc": "Basculez instantanément entre français, anglais et arabe avec bascule automatique de la mise en page en direction droite-à-gauche (RTL)."
+        },
+        "theme": {
+          "tag": "Confort visuel",
+          "title": "Mode Sombre / Clair",
+          "desc": "Thème adaptatif mémorisé dans le navigateur, contrastes soignés et transitions fluides sur toutes les pages."
+        },
+        "categories": {
+          "tag": "11 matières",
+          "title": "11 matières & banque enseignant",
+          "desc": "Organisez, recherchez et filtrez toutes vos questions par matière, difficulté ou quiz depuis une banque centralisée."
+        },
+        "avatars": {
+          "tag": "Cloudinary",
+          "title": "Avatars Cloudinary & initiales",
+          "desc": "Téléversez votre photo par glisser-déposer sur Cloudinary, renseignez une URL ou synchronisez automatiquement des initiales DiceBear."
+        }
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "En 3 étapes simples",
+      "title": "Comment fonctionne QuizArena ?",
+      "subtitle": "Un parcours fluide du paramétrage enseignant jusqu'à la notation pondérée et au classement.",
+      "step1": {
+        "title": "L'enseignant crée & importe",
+        "desc": "Configurez la durée, les quotas de difficulté et le barème, puis ajoutez vos questions manuellement, via CSV/JSON ou depuis Open Trivia DB."
+      },
+      "step2": {
+        "title": "L'étudiant lance sa tentative",
+        "desc": "Le serveur verrouille un tirage stratifié sans corrigé et synchronise le compte à rebours sur la date limite officielle côté serveur."
+      },
+      "step3": {
+        "title": "Notation pondérée & classement",
+        "desc": "À la soumission, le score décimal exact (+2 / -0,5 / 0) est calculé côté serveur avec correction détaillée, analytiques et rang immédiat."
+      }
+    },
+    "cta": {
+      "title": "Prêt à entrer dans l'arène ?",
+      "subtitle": "Connectez-vous ou créez votre compte étudiant ou enseignant en quelques secondes."
+    },
+    "footer": {
+      "github": "Dépôt GitHub",
+      "swagger": "Documentation Swagger API",
+      "academicContext": "ESTIN — Génie Logiciel (GL) — 2026/2027 — Projet 8 — Encadrant : Faical Azouaou",
+      "team": "Équipe : Ghadah Gherraz (@pingu-0x) & Ayaerrahman Djessas (@aya-dj)",
+      "copyright": "© 2026–2027 QuizArena — ESTIN Projet Génie Logiciel"
+    }
   }
 }
