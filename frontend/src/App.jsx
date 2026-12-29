@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { ColdStartBanner } from './components/ColdStartBanner';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -19,9 +20,9 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { useAuthStore } from './store/authStore';
 import { useThemeStore } from './store/themeStore';
 
-function HomeRedirect() {
+function HomeRoute() {
   const { token, user } = useAuthStore();
-  if (!token || !user) return <Navigate to="/login" replace />;
+  if (!token || !user) return <LandingPage />;
   return <Navigate to={user.role === 'ENSEIGNANT' ? '/teacher' : '/student'} replace />;
 }
 
@@ -37,7 +38,7 @@ export function App() {
           <Navbar />
           <div className="flex-1">
             <Routes>
-              <Route path="/" element={<HomeRedirect />} />
+              <Route path="/" element={<HomeRoute />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
 

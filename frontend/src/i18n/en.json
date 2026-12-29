@@ -324,5 +324,113 @@
     "submittedAt": "Submitted at",
     "emptyTitle": "No ranked results yet.",
     "emptySubtitle": "Rankings will appear as soon as a student submits a quiz on time."
+  },
+  "landing": {
+    "hero": {
+      "badge": "Academic MCQ Platform • Anti-Cheat & Leaderboards",
+      "title": "QuizArena",
+      "subtitle": "Timed MCQ assessment platform with server-side anti-cheat grading",
+      "description": "Deliver fair assessments with stratified random draws, server-verified countdowns, exact weighted scoring, resilient CSV/JSON bulk imports, and real-time analytics."
+    },
+    "stats": {
+      "categories": "Subject categories",
+      "scoring": "Exact weighted scoring",
+      "languages": "Multilingual & RTL"
+    },
+    "preview": {
+      "header": "Timed Session • UTC",
+      "sampleQuizTitle": "Network Security & Web Protocols",
+      "answerLocked": "Answer key hidden",
+      "stratifiedMix": "Locked stratified draw",
+      "check1": "Deadline computed strictly server-side (+ network margin)",
+      "check2": "Zero answer keys exposed before final submission",
+      "check3": "Exact Decimal score (+2.0 / -0.5 / 0) & instant rank",
+      "serverVerified": "Verified by FastAPI"
+    },
+    "features": {
+      "eyebrow": "Core Capabilities",
+      "title": "Everything you need for fair, modern MCQ assessments",
+      "subtitle": "Built for rigorous teachers and driven students—from question bank authoring to live leaderboards.",
+      "items": {
+        "chrono": {
+          "tag": "Anti-Cheat",
+          "title": "Anti-Cheat Server Chrono",
+          "desc": "Deadlines are computed and enforced exclusively server-side (with network margin). Late or duplicate submissions are rejected and answer keys are never leaked early."
+        },
+        "stratified": {
+          "tag": "Fairness",
+          "title": "Stratified Random Draw",
+          "desc": "Each attempt samples a balanced random subset matching your EASY / MEDIUM / HARD quotas and snapshots it so refreshing never reshuffles questions."
+        },
+        "import": {
+          "tag": "Bulk Import",
+          "title": "Dirty CSV / JSON Import & Report",
+          "desc": "Clean and validate messy files line by line, persisting a detailed ImportReport with accepted IDs and explicit per-line rejection reasons."
+        },
+        "opentdb": {
+          "tag": "External API",
+          "title": "Open Trivia DB Integration",
+          "desc": "Import ready-to-use MCQs from OpenTDB with HTML entity decoding, shuffled choices, strict timeout protection, and graceful fallback."
+        },
+        "leaderboard": {
+          "tag": "Competition",
+          "title": "Real-Time Leaderboards",
+          "desc": "Track global and per-quiz rankings ordered by exact score and submission time, complete with medals and subject filters."
+        },
+        "analytics": {
+          "tag": "Recharts",
+          "title": "Student Profile & Analytics",
+          "desc": "Visualize score trends, per-category performance charts, progress bars, unlocked achievement badges, and recent attempt history."
+        },
+        "i18n": {
+          "tag": "FR / EN / AR",
+          "title": "Multilingual FR / EN / AR + RTL",
+          "desc": "Switch effortlessly between French, English, and Arabic with automatic right-to-left (RTL) layout adaptation."
+        },
+        "theme": {
+          "tag": "Visual Comfort",
+          "title": "Dark / Light Mode",
+          "desc": "Persistent theme preference with crisp contrast and smooth transitions across every screen."
+        },
+        "categories": {
+          "tag": "11 Subjects",
+          "title": "11 Subject Categories & Question Bank",
+          "desc": "Organize, search, and filter all questions by subject, difficulty, or quiz inside a unified teacher question bank."
+        },
+        "avatars": {
+          "tag": "Cloudinary",
+          "title": "Cloudinary Avatars & Initials Sync",
+          "desc": "Drag-and-drop profile photos straight to Cloudinary, use an external URL, or automatically sync DiceBear initials."
+        }
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "3 Simple Steps",
+      "title": "How QuizArena Works",
+      "subtitle": "A streamlined workflow from teacher quiz setup to automatic weighted grading and rankings.",
+      "step1": {
+        "title": "Teacher creates & imports",
+        "desc": "Configure time limits, difficulty quotas, and scoring weights, then add questions manually, via CSV/JSON import, or from Open Trivia DB."
+      },
+      "step2": {
+        "title": "Student starts a timed attempt",
+        "desc": "The server snapshots a stratified question draw without answer keys and syncs the countdown timer to the authoritative server deadline."
+      },
+      "step3": {
+        "title": "Weighted grading & leaderboard",
+        "desc": "Upon submission, exact Decimal scoring (+2 / -0.5 / 0) computes immediately with answer review, analytics updates, and leaderboard rank."
+      }
+    },
+    "cta": {
+      "title": "Ready to step into the arena?",
+      "subtitle": "Sign in or create your student or teacher account in seconds."
+    },
+    "footer": {
+      "github": "GitHub Repository",
+      "swagger": "Swagger API Docs",
+      "academicContext": "ESTIN — Software Engineering (GL) — 2026/2027 — Project 8 — Supervisor: Faical Azouaou",
+      "team": "Team: Ghadah Gherraz (@pingu-0x) & Ayaerrahman Djessas (@aya-dj)",
+      "copyright": "© 2026–2027 QuizArena — ESTIN Software Engineering Project"
+    }
   }
 }

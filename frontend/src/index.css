@@ -12,6 +12,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(99, 102, 241, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+}
+
+@keyframes quizarena-blob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(24px, -28px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 18px, 0) scale(0.95);
+  }
+}
+
+@keyframes quizarena-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-blob {
+  animation: quizarena-blob 14s ease-in-out infinite;
+}
+
+.animate-blob-delayed {
+  animation: quizarena-blob 18s ease-in-out infinite;
+  animation-delay: -6s;
+}
+
+.animate-float-slow {
+  animation: quizarena-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob,
+  .animate-blob-delayed,
+  .animate-float-slow {
+    animation: none !important;
+  }
+}
+
 @media print {
   header,
   .no-print {
